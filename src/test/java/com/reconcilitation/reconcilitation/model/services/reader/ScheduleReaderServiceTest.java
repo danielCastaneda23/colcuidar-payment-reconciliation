@@ -13,7 +13,7 @@ import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 import com.reconcilitation.reconcilitation.model.ScheduleReadResult;
-import com.reconcilitation.reconcilitation.model.ScheduledTurn;
+import com.reconcilitation.reconcilitation.model.entities.ScheduledTurn;
 import com.reconcilitation.reconcilitation.model.enums.Shift;
 
 class ScheduleReaderServiceTest {

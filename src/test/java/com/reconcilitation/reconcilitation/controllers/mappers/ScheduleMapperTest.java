@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import com.reconcilitation.reconcilitation.controllers.dto.ScheduledTurnResponse;
 import com.reconcilitation.reconcilitation.model.RejectedRow;
 import com.reconcilitation.reconcilitation.model.ScheduleReadResult;
-import com.reconcilitation.reconcilitation.model.ScheduledTurn;
+import com.reconcilitation.reconcilitation.model.entities.ScheduledTurn;
 import com.reconcilitation.reconcilitation.model.enums.Shift;
 class ScheduleMapperTest {
 

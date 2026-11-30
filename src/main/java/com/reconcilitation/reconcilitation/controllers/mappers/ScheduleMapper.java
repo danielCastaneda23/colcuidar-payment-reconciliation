@@ -12,7 +12,7 @@ import com.reconcilitation.reconcilitation.model.ScheduleReadResult;
  * ScheduleMapper handles to transfer information between components with loose coupling.
  * ! it use @Component decorator, it means we are adding a new component to our ioc set for
  * ! dependency injection on other components (Spring Boot tool)
- */
+ */ 
 @Component
 public class ScheduleMapper {
     /**

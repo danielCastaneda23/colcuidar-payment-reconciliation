@@ -18,6 +18,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExc
 
 import com.reconcilitation.reconcilitation.controllers.dto.ScheduledTurnResponse;
 import com.reconcilitation.reconcilitation.controllers.mappers.ScheduleMapper;
+import com.reconcilitation.reconcilitation.model.interfaces.IReconciliation;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleExtraction;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleReader;
 
@@ -43,9 +44,8 @@ import jakarta.validation.Valid;
 @RequestMapping("api/schedule")
 public class ScheduleController {
 
-    private final IScheduleReader reader;
-    private final IScheduleExtraction extracter;
     private final ScheduleMapper mapper;
+    private final IReconciliation reconciliation;
 
     /**
      * Constructor class that initialize the schedule controller with an aggregation
@@ -57,10 +57,9 @@ public class ScheduleController {
      * @param reader handle abstraction to execute model's services through
      *               abstractions
      */
-    public ScheduleController(ScheduleMapper mapper, IScheduleReader reader, IScheduleExtraction extracter) {
+    public ScheduleController(ScheduleMapper mapper, IReconciliation reconciliation) {
         this.mapper = mapper;
-        this.reader = reader;
-        this.extracter = extracter;
+        this.reconciliation = reconciliation;
     }
 
     /**
@@ -86,13 +85,14 @@ public class ScheduleController {
         try {
             // convertin MultipartFile into InputStream to be able to csv reading
             InputStream dataToRead = file.getInputStream();
-            this.extracter.extractBillingStatement(extractionFiles);
-            // mapper to turn model response into dto (data transfer object) response.
-            return mapper.uploadResponse(this.reader.result(dataToRead));
+            this.reconciliation.reconcile(dataToRead, extractionFiles);
+
+            return mapper.uploadResponse(null);
 
         } catch (Exception e) {
             // throw exception if result service failure
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not read the uploaded file", e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Error processing the schedule file: " + e.getMessage());
 
         }
 

@@ -1,4 +1,4 @@
-package com.reconcilitation.reconcilitation.model;
+package com.reconcilitation.reconcilitation.model.entities;
 
 import java.time.LocalDate;
 

@@ -4,9 +4,9 @@ import java.util.List;
 
 import org.springframework.web.multipart.MultipartFile;
 
-import com.reconcilitation.reconcilitation.model.BillingStatement;
+import com.reconcilitation.reconcilitation.model.entities.BillingStatement;
 
 public interface IScheduleExtraction {
 
-    void extractBillingStatement(List<MultipartFile> pdfDocuments);
+    BillingStatement extractBillingStatement(List<MultipartFile> pdfDocuments);
 }

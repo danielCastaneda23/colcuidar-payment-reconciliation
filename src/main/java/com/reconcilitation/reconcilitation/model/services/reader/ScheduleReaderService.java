@@ -29,7 +29,7 @@ import org.springframework.stereotype.Service;
 
 import com.reconcilitation.reconcilitation.model.RejectedRow;
 import com.reconcilitation.reconcilitation.model.ScheduleReadResult;
-import com.reconcilitation.reconcilitation.model.ScheduledTurn;
+import com.reconcilitation.reconcilitation.model.entities.ScheduledTurn;
 import com.reconcilitation.reconcilitation.model.enums.Shift;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleReader;
 

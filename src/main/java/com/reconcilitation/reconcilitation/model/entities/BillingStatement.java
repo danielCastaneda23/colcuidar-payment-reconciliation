@@ -1,10 +1,12 @@
-package com.reconcilitation.reconcilitation.model;
+package com.reconcilitation.reconcilitation.model.entities;
 
 import java.time.LocalDate;
 import java.util.List;
 
 public record BillingStatement(
-        NursingAssistant nurseName,
+        String nurseName,
+        String idNumber,
+        String accountNumber,
         LocalDate periodStart,
         LocalDate periodEnd,
         List<ClaimedTurn> turns,
@@ -12,9 +14,10 @@ public record BillingStatement(
         String notes) {
 
     public long calculatedTotal() {
-        return turns.stream()
-                .filter(t -> t.value() != null)
-                .mapToLong(ClaimedTurn::value)
-                .sum();
+        return claimedTotal == null ? 0 : claimedTotal;
+    }
+
+    public int totalClaimedShifts() {
+        return turns.size();
     }
 }
