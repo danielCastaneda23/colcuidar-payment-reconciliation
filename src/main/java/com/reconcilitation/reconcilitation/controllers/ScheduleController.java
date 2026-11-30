@@ -16,7 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver;
 
-import com.reconcilitation.reconcilitation.controllers.dto.ScheduledTurnResponse;
+import com.reconcilitation.reconcilitation.controllers.dto.ReconciliationResponse;
 import com.reconcilitation.reconcilitation.controllers.mappers.ScheduleMapper;
 import com.reconcilitation.reconcilitation.model.interfaces.IReconciliation;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleExtraction;
@@ -79,15 +79,13 @@ public class ScheduleController {
      */
     @PostMapping("/upload")
     @ResponseStatus(HttpStatus.CREATED)
-    public ScheduledTurnResponse uploadSchedule(@RequestParam("file") MultipartFile file,
+    public ReconciliationResponse uploadSchedule(@RequestParam("file") MultipartFile file,
             @RequestParam("extractionFiles") List<MultipartFile> extractionFiles) {
         // try-catch statement in case of reader service failure
         try {
             // convertin MultipartFile into InputStream to be able to csv reading
             InputStream dataToRead = file.getInputStream();
-            this.reconciliation.reconcile(dataToRead, extractionFiles);
-
-            return mapper.uploadResponse(null);
+            return mapper.uploadResponse(this.reconciliation.reconcile(dataToRead, extractionFiles));
 
         } catch (Exception e) {
             // throw exception if result service failure

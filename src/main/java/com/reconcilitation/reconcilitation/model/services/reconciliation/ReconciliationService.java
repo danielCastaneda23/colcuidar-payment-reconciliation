@@ -1,8 +1,13 @@
 package com.reconcilitation.reconcilitation.model.services.reconciliation;
 
 import java.io.InputStream;
+import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,6 +19,7 @@ import com.reconcilitation.reconcilitation.model.entities.ScheduledTurn;
 import com.reconcilitation.reconcilitation.model.interfaces.IReconciliation;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleExtraction;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleReader;
+import com.reconcilitation.reconcilitation.model.results.ReconciliationReport;
 
 @Service
 public class ReconciliationService implements IReconciliation {
@@ -27,13 +33,15 @@ public class ReconciliationService implements IReconciliation {
     }
 
     @Override
-    public List<ReconciliationStatementRecord> reconcile(InputStream scheduleCsv, List<MultipartFile> statements) {
+    public ReconciliationReport reconcile(InputStream scheduleCsv, List<MultipartFile> statements) {
         ScheduleReadResult schedule = reader.result(scheduleCsv);
         BillingStatement extractedStatements = extractor.extractBillingStatement(statements);
 
-        System.out.println("Extracted Statements: " + extractedStatements);
+        // System.out.println("Extracted Statements: " + extractedStatements);
 
-        return reconcileScheduleWithStatements(schedule, extractedStatements);
+        return new ReconciliationReport(
+                reconcileScheduleWithStatements(schedule, extractedStatements),
+                schedule.rejectedRows());
 
     }
 
@@ -47,12 +55,11 @@ public class ReconciliationService implements IReconciliation {
             // filter shifts by statement name match or contains schedule nurse name
             List<ScheduledTurn> filteredShiftsByName = schedule.turns().stream()
                     .filter(turn -> {
-                        System.out.println("Checking turn: " + turn.nurseName() + " against statement: " + statements.nurseName());
-
-                        return statements.nurseName() != null && turn.nurseName() != null
-                                && (turn.nurseName().equalsIgnoreCase(statements.nurseName())
-                                        || turn.nurseName().toLowerCase()
-                                                .contains(statements.nurseName().toLowerCase()));
+                        if (turn.date().isBefore(statements.periodStart())
+                                || turn.date().isAfter(statements.periodEnd())) {
+                            return false;
+                        }
+                        return matches(turn.nurseName(), statements.nurseName());
                     })
                     .toList();
 
@@ -62,14 +69,16 @@ public class ReconciliationService implements IReconciliation {
 
             reconciliationStatements.add(new ReconciliationStatementRecord(
                     statements.nurseName(),
-                    statements.accountNumber(),
                     statements.idNumber(),
+                    statements.accountNumber(),
                     schedule.totalShiftsByName(filteredShiftsByName),
                     statements.totalClaimedShifts(),
                     statements.calculatedTotal(),
                     schedule.calculateTotalOfFilteredShifts(filteredShiftsByName),
                     statements.calculatedTotal() - schedule.calculateTotalOfFilteredShifts(filteredShiftsByName),
                     statements.notes()));
+
+            // System.out.println("Reconciliation Statements: " + reconciliationStatements);
 
             return reconciliationStatements;
 
@@ -78,5 +87,20 @@ public class ReconciliationService implements IReconciliation {
         Exception e) {
             throw new RuntimeException("Error during reconciliation process " + e.getMessage());
         }
+    }
+
+    public boolean matches(String scheduleName, String statementName) {
+        Set<String> a = tokens(scheduleName);
+        Set<String> b = tokens(statementName);
+        Set<String> shorter = a.size() <= b.size() ? a : b;
+        Set<String> longer = a.size() <= b.size() ? b : a;
+        return shorter.size() >= 2 && longer.containsAll(shorter);
+    }
+
+    private Set<String> tokens(String name) {
+        String clean = Normalizer.normalize(name, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "") // remove accents
+                .toUpperCase(Locale.ROOT);
+        return new HashSet<>(Arrays.asList(clean.trim().split("\\s+")));
     }
 }

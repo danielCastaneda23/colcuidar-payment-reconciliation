@@ -1,5 +1,7 @@
 package com.reconcilitation.reconcilitation.model.entities;
 
+import java.util.List;
+
 public record ReconciliationStatementRecord(
         String nurseName,
         String id,

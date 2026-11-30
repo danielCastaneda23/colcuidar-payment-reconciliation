@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.reconcilitation.reconcilitation.model.entities.ReconciliationStatementRecord;
+import com.reconcilitation.reconcilitation.model.results.ReconciliationReport;
 
 /**
  * Reconciliation contract interface to handle the reconcilliation process.
@@ -21,5 +22,5 @@ public interface IReconciliation {
      * @param scheduleCsv
      * @param statements
      */
-    List<ReconciliationStatementRecord> reconcile(InputStream scheduleCsv, List<MultipartFile> statements);
+    ReconciliationReport reconcile(InputStream scheduleCsv, List<MultipartFile> statements);
 }

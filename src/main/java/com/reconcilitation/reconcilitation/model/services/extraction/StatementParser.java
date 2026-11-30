@@ -23,7 +23,7 @@ public class StatementParser {
     }
 
     private static ClaimedTurn toTurn(ExtractedTurn t) {
-        return new ClaimedTurn(LocalDate.parse(t.date()), Shift.parse(t.shift()));
+        return new ClaimedTurn(toDate(t.date()), Shift.parse(t.shift()));
     }
 
     public static BillingStatement parse(String json) {
@@ -36,8 +36,8 @@ public class StatementParser {
                     e.nurseName(),
                     e.idNumber(),
                     e.accountNumber(),
-                    LocalDate.parse(e.periodStart()),
-                    LocalDate.parse(e.periodEnd()),
+                    toDate(e.periodStart()),
+                    toDate(e.periodEnd()),
                     turns,
                     e.claimedTotal(),
                     e.notes());
@@ -45,6 +45,10 @@ public class StatementParser {
         } catch (JsonProcessingException ex) {
             throw new IllegalStateException("The model returned invalid JSON", ex);
         }
+    }
+
+    private static LocalDate toDate(String date) {
+        return date == null ? null : LocalDate.parse(date);
     }
 
 }

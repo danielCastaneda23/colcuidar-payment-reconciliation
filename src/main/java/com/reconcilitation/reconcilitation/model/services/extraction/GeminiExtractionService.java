@@ -81,6 +81,8 @@ public class GeminiExtractionService implements IScheduleExtraction {
               Part.fromText("Transcribe this billing statement from the attached pdf.")),
           config);
 
+      System.out.println("Gemini response: " + response.text());
+
       return StatementParser.parse(response.text());
     } catch (Exception e) {
       System.err.println("Error extracting billing statement from PDF documents: " + e);
