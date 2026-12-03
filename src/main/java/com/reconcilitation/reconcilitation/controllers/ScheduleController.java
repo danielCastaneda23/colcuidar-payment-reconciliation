@@ -4,7 +4,7 @@ import java.io.InputStream;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
-
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +22,11 @@ import com.reconcilitation.reconcilitation.model.interfaces.IReconciliation;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleExtraction;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleReader;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 /**
@@ -42,6 +47,7 @@ import jakarta.validation.Valid;
  */
 @RestController
 @RequestMapping("api/schedule")
+@Tag(name = "ScheduleController", description = "Handles schedule reconciliation requests")
 public class ScheduleController {
 
     private final ScheduleMapper mapper;
@@ -77,10 +83,11 @@ public class ScheduleController {
      * @param file CSV Daily operation schedule file
      * @return JSON file which contains inserted rows and any possible rejected row.
      */
-    @PostMapping("/upload")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ReconciliationResponse uploadSchedule(@RequestParam("file") MultipartFile file,
-            @RequestParam("extractionFiles") List<MultipartFile> extractionFiles) {
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", schema = @Schema(type = "string", format = "binary")))
+    @Operation(summary = "Upload a CSV schedule file as well as billing statement files for reconciliation", description = "Uploads a CSV schedule file and a list of billing statement files for reconciliation.")
+    public ReconciliationResponse uploadSchedule(@RequestPart("file") MultipartFile file,
+            @RequestPart("extractionFiles") List<MultipartFile> extractionFiles) {
         // try-catch statement in case of reader service failure
         try {
             // convertin MultipartFile into InputStream to be able to csv reading

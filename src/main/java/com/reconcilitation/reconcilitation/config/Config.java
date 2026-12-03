@@ -11,6 +11,8 @@ import com.reconcilitation.reconcilitation.model.interfaces.IScheduleExtraction;
 import com.reconcilitation.reconcilitation.model.services.extraction.GeminiClient;
 import com.reconcilitation.reconcilitation.model.services.extraction.GeminiExtractionService;
 
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
 import jakarta.validation.constraints.NotBlank;
 
 @Configuration
@@ -22,6 +24,14 @@ public class Config {
         // cloud location from the properties
         Client client = GeminiClient.getClient(props.projectName(), props.cloudLocation());
         return new GeminiExtractionService(client, props.model());
+    }
+
+    @Bean
+    public OpenAPI reconciliationApi() {
+        return new OpenAPI().info(new Info()
+                .title("Colcuidar Payment Reconciliation API")
+                .version("1.0")
+                .description("Reconciles nursing assistant billing statements against the operations schedule."));
     }
 }
 
