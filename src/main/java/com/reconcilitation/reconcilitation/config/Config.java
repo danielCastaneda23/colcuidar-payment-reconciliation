@@ -6,7 +6,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.validation.annotation.Validated;
 
+import com.google.genai.Client;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleExtraction;
+import com.reconcilitation.reconcilitation.model.services.extraction.GeminiClient;
 import com.reconcilitation.reconcilitation.model.services.extraction.GeminiExtractionService;
 
 import jakarta.validation.constraints.NotBlank;
@@ -16,7 +18,10 @@ public class Config {
 
     @Bean
     public IScheduleExtraction statementExtractor(Gcp props) {
-        return new GeminiExtractionService(props.projectName(), props.cloudLocation(), props.model());
+        // Get the gemini client through singleton pattern, passing the project name and
+        // cloud location from the properties
+        Client client = GeminiClient.getClient(props.projectName(), props.cloudLocation());
+        return new GeminiExtractionService(client, props.model());
     }
 }
 

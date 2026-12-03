@@ -25,8 +25,10 @@ public class StatementSchema {
                                                 text("Date of the turn as yyyy-MM-dd", "date",
                                                                 null),
                                                 "shift",
-                                                text("Shift as written (day or night), or null", null,
-                                                                List.of(Shift.DAY.name(), Shift.NIGHT.name()))))
+                                                text("Shift as written (day or night or afternoon-night)",
+                                                                null,
+                                                                List.of(Shift.DIA.name(), Shift.NOCHE.name(),
+                                                                                Shift.TARDE_NOCHE.name()))))
                                 .required(List.of("shift"))
                                 .propertyOrdering(List.of("date", "shift"))
                                 .build();

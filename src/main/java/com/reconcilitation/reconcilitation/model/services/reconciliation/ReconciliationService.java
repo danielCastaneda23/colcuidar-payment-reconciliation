@@ -35,7 +35,7 @@ public class ReconciliationService implements IReconciliation {
     @Override
     public ReconciliationReport reconcile(InputStream scheduleCsv, List<MultipartFile> statements) {
         ScheduleReadResult schedule = reader.result(scheduleCsv);
-        BillingStatement extractedStatements = extractor.extractBillingStatement(statements);
+        List<BillingStatement> extractedStatements = extractor.extractBillingStatement(statements);
 
         // System.out.println("Extracted Statements: " + extractedStatements);
 
@@ -46,37 +46,39 @@ public class ReconciliationService implements IReconciliation {
     }
 
     private List<ReconciliationStatementRecord> reconcileScheduleWithStatements(ScheduleReadResult schedule,
-            BillingStatement statements) {
+            List<BillingStatement> statements) {
 
         try {
 
             List<ReconciliationStatementRecord> reconciliationStatements = new ArrayList<>();
 
             // filter shifts by statement name match or contains schedule nurse name
-            List<ScheduledTurn> filteredShiftsByName = schedule.turns().stream()
-                    .filter(turn -> {
-                        if (turn.date().isBefore(statements.periodStart())
-                                || turn.date().isAfter(statements.periodEnd())) {
-                            return false;
-                        }
-                        return matches(turn.nurseName(), statements.nurseName());
-                    })
-                    .toList();
+            statements.forEach(statement -> {
 
-            if (filteredShiftsByName.isEmpty()) {
-                return reconciliationStatements; // Return empty list if no matching shifts found
-            }
+                List<ScheduledTurn> filteredShiftsByName = schedule.turns().stream()
+                        .filter(turn -> {
+                            if (turn.date().isBefore(statement.periodStart())
+                                    || turn.date().isAfter(statement.periodEnd())) {
+                                return false;
+                            }
+                            return matches(turn.nurseName(), statement.nurseName());
+                        })
+                        .toList();
 
-            reconciliationStatements.add(new ReconciliationStatementRecord(
-                    statements.nurseName(),
-                    statements.idNumber(),
-                    statements.accountNumber(),
-                    schedule.totalShiftsByName(filteredShiftsByName),
-                    statements.totalClaimedShifts(),
-                    statements.calculatedTotal(),
-                    schedule.calculateTotalOfFilteredShifts(filteredShiftsByName),
-                    statements.calculatedTotal() - schedule.calculateTotalOfFilteredShifts(filteredShiftsByName),
-                    statements.notes()));
+                if (!filteredShiftsByName.isEmpty()) {
+                    reconciliationStatements.add(new ReconciliationStatementRecord(
+                            statement.nurseName(),
+                            statement.idNumber(),
+                            statement.accountNumber(),
+                            schedule.totalShiftsByName(filteredShiftsByName),
+                            statement.totalClaimedShifts(),
+                            statement.calculatedTotal(),
+                            schedule.calculateTotalOfFilteredShifts(filteredShiftsByName),
+                            statement.calculatedTotal() - schedule.calculateTotalOfFilteredShifts(filteredShiftsByName),
+                            statement.notes()));
+                }
+
+            });
 
             // System.out.println("Reconciliation Statements: " + reconciliationStatements);
 

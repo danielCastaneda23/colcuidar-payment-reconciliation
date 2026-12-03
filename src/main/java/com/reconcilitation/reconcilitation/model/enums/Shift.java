@@ -10,13 +10,16 @@ import java.util.Locale;
  * standarized value.
  */
 public enum Shift {
-    DAY,
-    NIGHT;
+    DIA,
+    NOCHE,
+    TARDE_NOCHE,
+    NINGUNO;
+
+
 
     public static Shift parse(String raw) {
-        if (raw == null || raw.isBlank()) {
-            // throw runtime exception
-            throw new IllegalArgumentException("Shift text is empty");
+        if (raw == null || raw.isEmpty()) {
+            throw new IllegalArgumentException("Shift cannot be null or empty");
         }
         // this snippet eliminates whitespaces, separate any accent character,
         // replace any accent mark for empty string, convert it into uppercase
@@ -24,13 +27,15 @@ public enum Shift {
                 .replaceAll("\\p{M}", "")
                 .toUpperCase(Locale.ROOT);
         if (cleaned.startsWith("D")) {
-            return DAY;
+            return DIA;
         }
         if (cleaned.startsWith("N")) {
-            return NIGHT;
+            return NOCHE;
         }
-        // throw runtime exception
 
+        if (cleaned.startsWith("T")) {
+            return TARDE_NOCHE;
+        }
         throw new IllegalArgumentException("Unknown shift: " + raw);
     }
 }

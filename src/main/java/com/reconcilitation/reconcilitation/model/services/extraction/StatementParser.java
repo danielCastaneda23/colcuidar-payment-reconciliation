@@ -23,7 +23,7 @@ public class StatementParser {
     }
 
     private static ClaimedTurn toTurn(ExtractedTurn t) {
-        return new ClaimedTurn(toDate(t.date()), Shift.parse(t.shift()));
+        return new ClaimedTurn(toDate(t.date()), toShift(t.shift()));
     }
 
     public static BillingStatement parse(String json) {
@@ -49,6 +49,9 @@ public class StatementParser {
 
     private static LocalDate toDate(String date) {
         return date == null ? null : LocalDate.parse(date);
+    }
+    private static Shift toShift(String shift) {
+        return shift == null ? Shift.NINGUNO : Shift.parse(shift);
     }
 
 }
