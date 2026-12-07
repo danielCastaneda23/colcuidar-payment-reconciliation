@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +20,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExc
 import com.reconcilitation.reconcilitation.controllers.dto.ReconciliationResponse;
 import com.reconcilitation.reconcilitation.controllers.mappers.ScheduleMapper;
 import com.reconcilitation.reconcilitation.model.interfaces.IReconciliation;
+import com.reconcilitation.reconcilitation.model.interfaces.IReportExporter;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleExtraction;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleReader;
 
@@ -28,6 +30,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+
+import org.springframework.http.HttpHeaders;
 
 /**
  * 
@@ -52,20 +56,21 @@ public class ScheduleController {
 
     private final ScheduleMapper mapper;
     private final IReconciliation reconciliation;
+    private final IReportExporter exporter;
 
     /**
      * Constructor class that initialize the schedule controller with an aggregation
-     * relationship
-     * classes of mapper and reader model abstraction
+     * relationship between the controller and the model abstraction classes.
      * 
-     * @param mapper handle communication between the model responses and DTO
-     *               information to forward to client
-     * @param reader handle abstraction to execute model's services through
-     *               abstractions
+     * @param mapper         ScheduleMapper to map model result into DTO
+     * @param reconciliation IReconciliation to handle the reconciliation process
+     * @param exporter       IReportExporter to handle the export of the
+     *                       reconciliation report
      */
-    public ScheduleController(ScheduleMapper mapper, IReconciliation reconciliation) {
+    public ScheduleController(ScheduleMapper mapper, IReconciliation reconciliation, IReportExporter exporter) {
         this.mapper = mapper;
         this.reconciliation = reconciliation;
+        this.exporter = exporter;
     }
 
     /**
@@ -77,22 +82,31 @@ public class ScheduleController {
      * *https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/multipart/MultipartFile.html#getInputStream()
      * 
      * !Using Decorator pattern to establish specific endpoint map
-     * (@PostMapping("/upload") and also
-     * !a response status.
+     * ! (@PostMapping("/upload") and also a response status.
      * 
-     * @param file CSV Daily operation schedule file
-     * @return JSON file which contains inserted rows and any possible rejected row.
+     * @param file            CSV schedule file to be reconciled
+     * @param extractionFiles List of billing statement files to be reconciled
+     * @return ReconciliationResponse DTO with the reconciliation result
+     * @throws ResponseStatusException if there is an error processing the schedule
+     *                                 file
      */
+    // * OpenAPI annotation decorator to specify the endpoint, request and response
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    // * OpenAPI annotation decorator to specify the response code and content type
     @ApiResponse(responseCode = "200", content = @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", schema = @Schema(type = "string", format = "binary")))
+    // * OpenAPI annotation decorator to specify the response code and content type
     @Operation(summary = "Upload a CSV schedule file as well as billing statement files for reconciliation", description = "Uploads a CSV schedule file and a list of billing statement files for reconciliation.")
-    public ReconciliationResponse uploadSchedule(@RequestPart("file") MultipartFile file,
+    public ResponseEntity<byte[]> uploadSchedule(@RequestPart("file") MultipartFile file,
             @RequestPart("extractionFiles") List<MultipartFile> extractionFiles) {
         // try-catch statement in case of reader service failure
         try {
-            // convertin MultipartFile into InputStream to be able to csv reading
+            // it converts MultipartFile into InputStream to be able to csv reading
             InputStream dataToRead = file.getInputStream();
-            return mapper.uploadResponse(this.reconciliation.reconcile(dataToRead, extractionFiles));
+            // it calls the model abstraction to handle the reconciliation process and
+            // export the result into a downloadable file
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"revision-cuentas.xlsx\"")
+                    .body(exporter.export(this.reconciliation.reconcile(dataToRead, extractionFiles)));
 
         } catch (Exception e) {
             // throw exception if result service failure

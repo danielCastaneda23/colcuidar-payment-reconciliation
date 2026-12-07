@@ -19,8 +19,8 @@ public interface IReconciliation {
      * It takes the schedule CSV and the list of billing statements
      * as input and performs the reconciliation
      * 
-     * @param scheduleCsv
-     * @param statements
+     * @param scheduleCsv the schedule CSV file as an InputStream
+     * @param statements the list of billing statement files as MultipartFile
      */
     ReconciliationReport reconcile(InputStream scheduleCsv, List<MultipartFile> statements);
 }

@@ -15,8 +15,13 @@ public enum Shift {
     TARDE_NOCHE,
     NINGUNO;
 
-
-
+    /**
+     *  Shift parse method is in charge of parsing the raw shift which comes from csv rows
+     *  it is useful to have an enum as unique souce of truth and create a
+     *  standarized value.
+     * @param raw
+     * @return
+     */
     public static Shift parse(String raw) {
         if (raw == null || raw.isEmpty()) {
             throw new IllegalArgumentException("Shift cannot be null or empty");

@@ -37,7 +37,7 @@ import com.reconcilitation.reconcilitation.model.interfaces.IScheduleReader;
  * 
  * ScheduleReaderService is IScheduleReader contract implementation to handle
  * CSV reading
- * !we use @Service decorator to put this class inside of IOC set.
+ * !we use @Service decorator to put this class inside of IOC container.
  */
 @Service
 public class ScheduleReaderService implements IScheduleReader {
@@ -45,23 +45,24 @@ public class ScheduleReaderService implements IScheduleReader {
     private static final int COL_DATE = 0;
     private final DateTimeFormatter dateFormat;
 
-    // we are formmating the initial argument date pattern to recieve certain dates
-    // format.
+    /**
+     * we are formmating the initial argument date pattern to recieve certain dates
+     * format.s.
+     */
     public ScheduleReaderService() {
         // call the constructor itself to establish the date time pattern to follow
         this(DateTimeFormatter.ofPattern("d/M/[uuuu][uu]"));
     }
 
+    /**
+     * constructor to set the date format for parsing dates in the CSV file.
+     * 
+     * @param dateFormat the DateTimeFormatter to use for parsing dates
+     */
     public ScheduleReaderService(DateTimeFormatter dateFormat) {
         this.dateFormat = dateFormat;
     }
 
-    /**
-     * (non-Javadoc)
-     * result method implementation
-     * 
-     * @see com.reconcilitation.reconcilitation.model.interfaces.IScheduleReader#result(java.io.InputStream)
-     */
     @Override
     public ScheduleReadResult result(InputStream csvData) {
         List<ScheduledTurn> turns = new ArrayList<>(); // list of turns

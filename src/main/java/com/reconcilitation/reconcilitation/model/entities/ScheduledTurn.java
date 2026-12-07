@@ -6,7 +6,7 @@ import com.reconcilitation.reconcilitation.model.enums.Shift;
 
 /**
  * 
- * ScheduledTurn is turn container entity
+ * ScheduledTurn represents a scheduled turn for a nurse on the operation's team spreadsheets
  * @param date save date of turn
  * @param shift kind of shift
  * @param nurseName name of nurse assistant

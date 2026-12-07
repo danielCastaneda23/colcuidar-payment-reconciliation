@@ -10,13 +10,23 @@ import com.reconcilitation.reconcilitation.model.enums.Shift;
 /**
  * Building Schema creation was based on this doc:
  * https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/control-generated-output#examples
- * StatementSchema
+ * 
+ * StatementSchema is a utility class that provides a method to build a Schema
+ * object representing the structure of a billing statement.
  */
 public class StatementSchema {
 
+        /**
+         * Private constructor to prevent instantiation.
+         */
         private StatementSchema() {
         }
 
+        /**
+         * Builds a Schema object representing the structure of a billing statement.
+         * 
+         * @return the Schema object representing the billing statement structure
+         */
         static Schema build() {
                 Schema turnExtraction = Schema.builder()
                                 .type(Type.Known.OBJECT)
@@ -60,6 +70,16 @@ public class StatementSchema {
 
         }
 
+        /**
+         * Creates a Schema object for a text field with the given description, format,
+         * possible results, and example values.
+         * 
+         * @param description    the description of the text field
+         * @param format         the format of the text field
+         * @param possibleResult a list of possible results for the text field
+         * @param example        example values for the text field
+         * @return
+         */
         private static Schema text(String description, String format, List<String> possibleResult, Object... example) {
                 Schema.Builder builder = Schema.builder()
                                 .type(Type.Known.STRING)
@@ -77,6 +97,12 @@ public class StatementSchema {
                 return builder.build();
         }
 
+        /**
+         * Creates a Schema object for an integer field with the given description.
+         * 
+         * @param description the description of the integer field
+         * @return the Schema object for the integer field
+         */
         private static Schema integer(String description) {
                 return Schema.builder()
                                 .type(Type.Known.INTEGER)

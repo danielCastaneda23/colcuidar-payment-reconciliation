@@ -25,15 +25,19 @@ public record ScheduleReadResult(List<ScheduledTurn> turns, List<RejectedRow> re
         rejectedRows = List.copyOf(rejectedRows);
     }
 
-    public long calculateTotal() {
-        return turns.stream().mapToLong(ScheduledTurn::value).sum();
-    }
-
-    // calculate total of filtered shifts
+    /**
+     * Calculate total to be paid of filtered shifts
+     * @param filteredShifts
+     * @return
+     */
     public int totalShiftsByName(List<ScheduledTurn> filteredShifts) {
         return filteredShifts.stream().mapToInt(turn -> 1).sum();
     }
-    //calculate total of filtered shifts
+    /**
+     * Calculate total of filtered shifts
+     * @param filteredShifts
+     * @return
+     */
     public long calculateTotalOfFilteredShifts(List<ScheduledTurn> filteredShifts) {
         return filteredShifts.stream().mapToLong(ScheduledTurn::value).sum();
     }

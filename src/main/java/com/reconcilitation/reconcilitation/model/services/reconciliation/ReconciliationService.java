@@ -21,12 +21,27 @@ import com.reconcilitation.reconcilitation.model.interfaces.IScheduleExtraction;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleReader;
 import com.reconcilitation.reconcilitation.model.results.ReconciliationReport;
 
+/**
+ * 
+ * ReconciliationService is the implementation of IReconciliation contract to
+ * handle the reconcilliation process.
+ * !we use @Service decorator to put this class inside of IOC container.
+ */
 @Service
 public class ReconciliationService implements IReconciliation {
 
     private final IScheduleReader reader;
     private final IScheduleExtraction extractor;
 
+    /**
+     * Constructor for ReconciliationService. Injects the required dependencies for
+     * schedule reading and extraction.
+     * 
+     * @param reader    the IScheduleReader implementation for reading schedule CSV
+     *                  data
+     * @param extractor the IScheduleExtraction implementation for extracting
+     *                  billing statements
+     */
     public ReconciliationService(IScheduleReader reader, IScheduleExtraction extractor) {
         this.reader = reader;
         this.extractor = extractor;
@@ -37,14 +52,24 @@ public class ReconciliationService implements IReconciliation {
         ScheduleReadResult schedule = reader.result(scheduleCsv);
         List<BillingStatement> extractedStatements = extractor.extractBillingStatement(statements);
 
-        // System.out.println("Extracted Statements: " + extractedStatements);
-
         return new ReconciliationReport(
                 reconcileScheduleWithStatements(schedule, extractedStatements),
                 schedule.rejectedRows());
 
     }
 
+    /**
+     * reconcileScheduleWithStatements method reconciles the schedule with the
+     * billing statements.
+     * It filters the shifts in the schedule based on the statement's nurse name and
+     * date range, and creates a list of ReconciliationStatementRecord objects.
+     * 
+     * @param schedule   the ScheduleReadResult containing the schedule data
+     * @param statements the list of BillingStatement objects to reconcile with the
+     *                   schedule
+     * @return a list of ReconciliationStatementRecord objects
+     * @throws RuntimeException if an error occurs during the reconciliation process
+     */
     private List<ReconciliationStatementRecord> reconcileScheduleWithStatements(ScheduleReadResult schedule,
             List<BillingStatement> statements) {
 
@@ -52,9 +77,10 @@ public class ReconciliationService implements IReconciliation {
 
             List<ReconciliationStatementRecord> reconciliationStatements = new ArrayList<>();
 
-            // filter shifts by statement name match or contains schedule nurse name
+            // ! Iterate through each billing statement and reconcile with the schedule
             statements.forEach(statement -> {
 
+                // ! filter shifts by statement name match or contains schedule nurse name
                 List<ScheduledTurn> filteredShiftsByName = schedule.turns().stream()
                         .filter(turn -> {
                             if (turn.date().isBefore(statement.periodStart())
@@ -65,6 +91,8 @@ public class ReconciliationService implements IReconciliation {
                         })
                         .toList();
 
+                // ! validate if the filtered shifts by name is not empty, then create a
+                // ! ReconciliationStatementRecord
                 if (!filteredShiftsByName.isEmpty()) {
                     reconciliationStatements.add(new ReconciliationStatementRecord(
                             statement.nurseName(),
@@ -74,13 +102,11 @@ public class ReconciliationService implements IReconciliation {
                             statement.totalClaimedShifts(),
                             statement.calculatedTotal(),
                             schedule.calculateTotalOfFilteredShifts(filteredShiftsByName),
-                            statement.calculatedTotal() - schedule.calculateTotalOfFilteredShifts(filteredShiftsByName),
-                            statement.notes()));
+                            statement.calculatedTotal()
+                                    - schedule.calculateTotalOfFilteredShifts(filteredShiftsByName)));
                 }
 
             });
-
-            // System.out.println("Reconciliation Statements: " + reconciliationStatements);
 
             return reconciliationStatements;
 
@@ -91,18 +117,37 @@ public class ReconciliationService implements IReconciliation {
         }
     }
 
+    /**
+     * matches method checks if the schedule name and statement name
+     * have at least two common tokens (words) after normalizing and removing
+     * accents.
+     * 
+     * @param scheduleName  the name from the schedule
+     * @param statementName the name from the statement
+     * @return true if the names match, otherwise false
+     */
     public boolean matches(String scheduleName, String statementName) {
         Set<String> a = tokens(scheduleName);
         Set<String> b = tokens(statementName);
-        Set<String> shorter = a.size() <= b.size() ? a : b;
-        Set<String> longer = a.size() <= b.size() ? b : a;
+        Set<String> shorter = a.size() <= b.size() ? a : b; // find the shorter set of words
+        Set<String> longer = a.size() <= b.size() ? b : a; // find the longer set of words
+        // ! check if the shorter set has at least 2 words
+        // ! and if all words in the shorter set are
+        // ! contained in the bigger set
         return shorter.size() >= 2 && longer.containsAll(shorter);
     }
 
+    /**
+     * tokens method normalizes a name by removing accents, converting to uppercase,
+     * and splitting it into a set of words to compare.
+     * 
+     * @param name the name to split into tokens
+     * @return a set of normalized words from the name.
+     */
     private Set<String> tokens(String name) {
         String clean = Normalizer.normalize(name, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "") // remove accents
                 .toUpperCase(Locale.ROOT);
-        return new HashSet<>(Arrays.asList(clean.trim().split("\\s+")));
+        return new HashSet<>(Arrays.asList(clean.trim().split("\\s+"))); // ! split by whitespace and return as a set
     }
 }
