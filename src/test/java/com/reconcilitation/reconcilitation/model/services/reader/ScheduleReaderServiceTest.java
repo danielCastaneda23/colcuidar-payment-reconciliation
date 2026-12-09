@@ -64,7 +64,7 @@ class ScheduleReaderServiceTest {
         ScheduleReadResult result = read(validRow());
 
         assertEquals(1, result.turns().size());
-        assertEquals(new ScheduledTurn(LocalDate.of(2026, 10, 1), Shift.DAY, "PEREZ ANA", 95_000),
+        assertEquals(new ScheduledTurn(LocalDate.of(2026, 10, 1), Shift.DIA, "PEREZ ANA", 95_000),
                 result.turns().get(0));
         assertTrue(result.rejectedRows().isEmpty());
     }
@@ -73,7 +73,7 @@ class ScheduleReaderServiceTest {
     void readsNightShiftFromTheSecondShiftColumn() {
         ScheduleReadResult result = read(row("2/10/26", "", "NOCHE", "GOMEZ LUIS", "SI", "92000"));
 
-        assertEquals(new ScheduledTurn(LocalDate.of(2026, 10, 2), Shift.NIGHT, "GOMEZ LUIS", 92_000),
+        assertEquals(new ScheduledTurn(LocalDate.of(2026, 10, 2), Shift.NOCHE, "GOMEZ LUIS", 92_000),
                 result.turns().get(0));
     }
 
@@ -145,9 +145,10 @@ class ScheduleReaderServiceTest {
     }
 
     @Test
-    void rejectsUnsupportedShiftSuchAsTardeNoche() {
-        assertTrue(rejectionValidation(row("1/10/26", "TARDE-NOCHE", "", "PEREZ ANA", "SI", "225000"))
-                .contains("unsupported shift"));
+    void readsTardeNocheShift() {
+        ScheduleReadResult result = read(row("1/10/26", "TARDE-NOCHE", "", "PEREZ ANA", "SI", "225000"));
+
+        assertEquals(Shift.TARDE_NOCHE, result.turns().get(0).shift());
     }
 
     @Test
