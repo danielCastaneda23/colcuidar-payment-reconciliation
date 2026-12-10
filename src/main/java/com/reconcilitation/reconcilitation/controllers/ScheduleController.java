@@ -17,8 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver;
 
-import com.reconcilitation.reconcilitation.controllers.dto.ReconciliationResponse;
-import com.reconcilitation.reconcilitation.controllers.mappers.ScheduleMapper;
+
 import com.reconcilitation.reconcilitation.model.interfaces.IReconciliation;
 import com.reconcilitation.reconcilitation.model.interfaces.IReportExporter;
 import com.reconcilitation.reconcilitation.model.interfaces.IScheduleExtraction;
@@ -54,7 +53,6 @@ import org.springframework.http.HttpHeaders;
 @Tag(name = "ScheduleController", description = "Handles schedule reconciliation requests")
 public class ScheduleController {
 
-    private final ScheduleMapper mapper;
     private final IReconciliation reconciliation;
     private final IReportExporter exporter;
 
@@ -62,13 +60,12 @@ public class ScheduleController {
      * Constructor class that initialize the schedule controller with an aggregation
      * relationship between the controller and the model abstraction classes.
      * 
-     * @param mapper         ScheduleMapper to map model result into DTO
      * @param reconciliation IReconciliation to handle the reconciliation process
      * @param exporter       IReportExporter to handle the export of the
      *                       reconciliation report
      */
-    public ScheduleController(ScheduleMapper mapper, IReconciliation reconciliation, IReportExporter exporter) {
-        this.mapper = mapper;
+    public ScheduleController(IReconciliation reconciliation, IReportExporter exporter) {
+
         this.reconciliation = reconciliation;
         this.exporter = exporter;
     }
@@ -86,7 +83,7 @@ public class ScheduleController {
      * 
      * @param file            CSV schedule file to be reconciled
      * @param extractionFiles List of billing statement files to be reconciled
-     * @return ReconciliationResponse DTO with the reconciliation result
+     * @return ResponseEntity containing the exported reconciliation report as a byte array
      * @throws ResponseStatusException if there is an error processing the schedule
      *                                 file
      */

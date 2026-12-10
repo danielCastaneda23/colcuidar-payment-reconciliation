@@ -20,7 +20,6 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.reconcilitation.reconcilitation.controllers.mappers.ScheduleMapper;
 import com.reconcilitation.reconcilitation.model.interfaces.IReconciliation;
 import com.reconcilitation.reconcilitation.model.interfaces.IReportExporter;
 import com.reconcilitation.reconcilitation.model.results.ReconciliationReport;
@@ -35,9 +34,6 @@ class ScheduleControllerTest {
 
         @Autowired
         private MockMvc mockMvc;
-
-        @MockitoBean
-        private ScheduleMapper mapper;
 
         @MockitoBean
         private IReconciliation reconciliation;
