@@ -34,10 +34,10 @@ public class Config {
      *         interface.
      */
     @Bean
-    public IScheduleExtraction statementExtractor(Gcp props) {
+    public IScheduleExtraction statementExtractor(Gcp props) throws Exception {
         // Get the gemini client through singleton pattern, passing the project name and
         // cloud location from the properties
-        Client client = GeminiClient.getClient(props.projectName(), props.cloudLocation());
+        Client client = GeminiClient.getClient(props.projectName(), props.cloudLocation(), props.credentialsPath());
         return new GeminiExtractionService(client, props.model());
     }
 
@@ -80,5 +80,6 @@ public class Config {
 record Gcp(
         @NotBlank String projectName,
         @NotBlank String cloudLocation,
-        @NotBlank String model) {
+        @NotBlank String model,
+        @NotBlank String credentialsPath) {
 }

@@ -1,5 +1,9 @@
 package com.reconcilitation.reconcilitation.model.services.extraction;
 
+import java.io.FileInputStream;
+import java.io.InputStream;
+
+import com.google.auth.oauth2.GoogleCredentials;
 import com.google.genai.Client;
 import com.google.genai.types.HttpOptions;
 
@@ -19,8 +23,14 @@ public class GeminiClient {
      * @param projectName   the name of the project
      * @param cloudLocation the location of the cloud
      */
-    private GeminiClient(String projectName, String cloudLocation) {
+    private GeminiClient(String projectName, String cloudLocation, String credentialsPath) throws Exception {
+        GoogleCredentials credentials;
+        try (InputStream in = new FileInputStream(credentialsPath)) {
+            credentials = GoogleCredentials.fromStream(in)
+                    .createScoped("https://www.googleapis.com/auth/cloud-platform");
+        }
         this.client = Client.builder()
+                .credentials(credentials)
                 .vertexAI(true)
                 .project(projectName)
                 .location(cloudLocation)
@@ -36,9 +46,9 @@ public class GeminiClient {
      * @param cloudLocation the location of the cloud
      * @return the singleton instance of the GeminiClient
      */
-    public static synchronized Client getClient(String projectName, String cloudLocation) {
+    public static synchronized Client getClient(String projectName, String cloudLocation, String credentialsPath) throws Exception {
         if (instance == null) {
-            instance = new GeminiClient(projectName, cloudLocation);
+            instance = new GeminiClient(projectName, cloudLocation, credentialsPath);
         }
 
         return instance.client;
