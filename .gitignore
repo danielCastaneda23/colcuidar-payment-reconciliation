@@ -36,3 +36,7 @@ build/
 ## SERVICE ACCOUNT FILES
 *-key.json
 .env
+
+##STATIC
+
+/src/main/resources/static/**
